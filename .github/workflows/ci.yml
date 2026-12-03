@@ -1,0 +1,45 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/Giuga.Testes/Giuga.Testes.csproj -c Release --nologo -v q --filter "Category!=Pesado"
+
+      - name: "Giuga por decada ate 10^9"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- decadas 1000000000
+
+      - name: "Juiz: definicao por divisao e a soma de Sondow"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz
+
+  pesado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "Crivo ate 2,5 x 10^10 contra a OEIS"
+        run: dotnet test testes/Giuga.Testes/Giuga.Testes.csproj -c Release --nologo -v q --filter "Category=Pesado"
